@@ -12,6 +12,7 @@ import (
 	"github.com/vinylhousegarage/idpproxy/internal/deps"
 	"github.com/vinylhousegarage/idpproxy/internal/oauth/github/callback"
 	githubme "github.com/vinylhousegarage/idpproxy/internal/oauth/github/me"
+	clienthandler "github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/client/handler"
 	"github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/logout"
 	idpproxytoken "github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/token"
 	"github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/whoami"
@@ -91,6 +92,20 @@ func TestRegisterRoutes(t *testing.T) {
 			t,
 			hasRoute(r.Routes(), "POST", "/logout"),
 			"logout route was not registered",
+		)
+	})
+
+	t.Run("registers client registration route", func(t *testing.T) {
+		r := gin.New()
+
+		require.NotPanics(t, func() {
+			RegisterRoutes(r, testRouterDeps())
+		})
+
+		require.True(
+			t,
+			hasRoute(r.Routes(), "POST", "/clients"),
+			"client registration route was not registered",
 		)
 	})
 
@@ -177,6 +192,20 @@ func TestRegisterRoutes(t *testing.T) {
 			},
 		)
 	})
+
+	t.Run("panics when client registration handler is missing", func(t *testing.T) {
+		r := gin.New()
+		d := testRouterDeps()
+		d.ClientRegistration = nil
+
+		require.PanicsWithValue(
+			t,
+			"router: missing dependencies",
+			func() {
+				RegisterRoutes(r, d)
+			},
+		)
+	})
 }
 
 func testRouterDeps() RouterDeps {
@@ -191,9 +220,10 @@ func testRouterDeps() RouterDeps {
 		Logout: logout.NewHandler(
 			fakeSessionInvalidator{},
 		),
-		Google: &deps.GoogleDependencies{},
-		Logger: zap.NewNop(),
-		System: &deps.SystemDependencies{},
+		ClientRegistration: clienthandler.NewHandler(nil),
+		Google:             &deps.GoogleDependencies{},
+		Logger:             zap.NewNop(),
+		System:             &deps.SystemDependencies{},
 	}
 }
 

@@ -24,6 +24,10 @@ import (
 	"github.com/vinylhousegarage/idpproxy/internal/oauth/github/callback"
 	githubme "github.com/vinylhousegarage/idpproxy/internal/oauth/github/me"
 	githubstore "github.com/vinylhousegarage/idpproxy/internal/oauth/github/store"
+	"github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/client"
+	clientfirestore "github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/client/firestore"
+	clienthandler "github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/client/handler"
+	clientservice "github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/client/service"
 	"github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/logout"
 	idpproxytoken "github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/token"
 	"github.com/vinylhousegarage/idpproxy/internal/oauth/idpproxy/whoami"
@@ -33,6 +37,7 @@ import (
 )
 
 const (
+	clientCollectionName    = "oauth_clients"
 	proxyCodeCollectionName = "proxy_codes"
 	sessionCollectionName   = "sessions"
 	sessionTTL              = 24 * time.Hour
@@ -247,6 +252,21 @@ func main() {
 
 	logoutHandler := logout.NewHandler(sessionUsecase)
 
+	clientRepo := clientfirestore.NewRepository(
+		firestoreClient,
+		clientCollectionName,
+	)
+
+	clientRegistrationService := &clientservice.Service{
+		Repo:        clientRepo,
+		IDGenerator: client.GenerateClientID,
+		Now:         time.Now,
+	}
+
+	clientRegistrationHandler := clienthandler.NewHandler(
+		clientRegistrationService,
+	)
+
 	githubCallbackHandler := callback.NewGitHubCallbackHandler(
 		githubOAuthDeps,
 		githubAPIDeps,
@@ -264,18 +284,19 @@ func main() {
 	)
 
 	d := router.RouterDeps{
-		FS:               public.PublicFS,
-		GitHubAPI:        githubAPIDeps,
-		GitHubOAuth:      githubOAuthDeps,
-		GitHubCallback:   githubCallbackHandler,
-		GitHubMe:         githubMeHandler,
-		SessionValidator: sessionUsecase,
-		IDPProxyToken:    tokenHandler,
-		WhoAmI:           whoAmIHandler,
-		Logout:           logoutHandler,
-		Google:           googleDeps,
-		Logger:           logger,
-		System:           systemDeps,
+		FS:                 public.PublicFS,
+		GitHubAPI:          githubAPIDeps,
+		GitHubOAuth:        githubOAuthDeps,
+		GitHubCallback:     githubCallbackHandler,
+		GitHubMe:           githubMeHandler,
+		SessionValidator:   sessionUsecase,
+		IDPProxyToken:      tokenHandler,
+		WhoAmI:             whoAmIHandler,
+		Logout:             logoutHandler,
+		ClientRegistration: clientRegistrationHandler,
+		Google:             googleDeps,
+		Logger:             logger,
+		System:             systemDeps,
 	}
 
 	r := router.NewRouter(d)
