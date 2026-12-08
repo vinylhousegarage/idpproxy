@@ -25,6 +25,7 @@ func RegisterRoutes(r *gin.Engine, d RouterDeps) {
 		d.IDPProxyToken == nil ||
 		d.WhoAmI == nil ||
 		d.Logout == nil ||
+		d.ClientRegistration == nil ||
 		d.Google == nil ||
 		d.Logger == nil ||
 		d.System == nil {
@@ -63,6 +64,7 @@ func RegisterRoutes(r *gin.Engine, d RouterDeps) {
 		d.WhoAmI.Serve,
 	)
 	r.POST("/logout", gin.WrapH(d.Logout))
+	r.POST("/clients", gin.WrapH(d.ClientRegistration))
 
 	// Google
 	loginfirebase.RegisterRoutes(r, d.Google)
