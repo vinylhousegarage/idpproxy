@@ -151,6 +151,20 @@ func TestRegisterRoutes(t *testing.T) {
 		)
 	})
 
+	t.Run("panics when admin user ID is missing", func(t *testing.T) {
+		r := gin.New()
+		d := testRouterDeps()
+		d.AdminUserID = ""
+
+		require.PanicsWithValue(
+			t,
+			"router: missing dependencies",
+			func() {
+				RegisterRoutes(r, d)
+			},
+		)
+	})
+
 	t.Run("panics when IDP proxy token handler is missing", func(t *testing.T) {
 		r := gin.New()
 		d := testRouterDeps()
@@ -215,6 +229,7 @@ func testRouterDeps() RouterDeps {
 		GitHubCallback:   &callback.GitHubCallbackHandler{},
 		GitHubMe:         &githubme.GitHubMeHandler{},
 		SessionValidator: fakeSessionValidator{},
+		AdminUserID:      "admin-user-123",
 		IDPProxyToken:    &idpproxytoken.Handler{},
 		WhoAmI:           &whoami.WhoAmIHandler{},
 		Logout: logout.NewHandler(
