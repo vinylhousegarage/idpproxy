@@ -63,6 +63,14 @@ func main() {
 		)
 	}
 
+	adminCfg, err := config.LoadAdminConfig()
+	if err != nil {
+		logger.Fatal(
+			"failed to load admin config",
+			zap.Error(err),
+		)
+	}
+
 	idTokenCfg, err := config.LoadIDTokenConfig()
 	if err != nil {
 		logger.Fatal(
@@ -290,6 +298,7 @@ func main() {
 		GitHubCallback:     githubCallbackHandler,
 		GitHubMe:           githubMeHandler,
 		SessionValidator:   sessionUsecase,
+		AdminUserID:        adminCfg.UserID,
 		IDPProxyToken:      tokenHandler,
 		WhoAmI:             whoAmIHandler,
 		Logout:             logoutHandler,

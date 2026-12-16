@@ -26,6 +26,7 @@ func NewMockRouterDeps(logger *zap.Logger) router.RouterDeps {
 		GitHubCallback:     &githubcallback.GitHubCallbackHandler{},
 		GitHubMe:           &githubme.GitHubMeHandler{},
 		SessionValidator:   testhelpers.NewMockSessionValidator(),
+		AdminUserID:        "admin-user-123",
 		IDPProxyToken:      &idpproxytoken.Handler{},
 		WhoAmI:             &whoami.WhoAmIHandler{},
 		Logout:             logout.NewHandler(testhelpers.NewMockSessionInvalidator()),

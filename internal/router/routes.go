@@ -22,6 +22,7 @@ func RegisterRoutes(r *gin.Engine, d RouterDeps) {
 		d.GitHubCallback == nil ||
 		d.GitHubMe == nil ||
 		d.SessionValidator == nil ||
+		d.AdminUserID == "" ||
 		d.IDPProxyToken == nil ||
 		d.WhoAmI == nil ||
 		d.Logout == nil ||
@@ -64,7 +65,12 @@ func RegisterRoutes(r *gin.Engine, d RouterDeps) {
 		d.WhoAmI.Serve,
 	)
 	r.POST("/logout", gin.WrapH(d.Logout))
-	r.POST("/clients", gin.WrapH(d.ClientRegistration))
+	r.POST(
+		"/clients",
+		authsession.RequireSession(d.SessionValidator),
+		authsession.RequireAdmin(d.AdminUserID),
+		gin.WrapH(d.ClientRegistration),
+	)
 
 	// Google
 	loginfirebase.RegisterRoutes(r, d.Google)
