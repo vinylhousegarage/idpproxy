@@ -22,6 +22,7 @@ type RouterDeps struct {
 	GitHubCallback     *callback.GitHubCallbackHandler
 	GitHubMe           *githubme.GitHubMeHandler
 	SessionValidator   authsession.SessionValidator
+	AdminUserID        string
 	IDPProxyToken      *idpproxytoken.Handler
 	WhoAmI             *whoami.WhoAmIHandler
 	Logout             *logout.Handler
